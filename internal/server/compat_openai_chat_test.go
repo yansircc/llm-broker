@@ -33,7 +33,7 @@ func TestCompatOpenAIChatToClaudeRequest(t *testing.T) {
 	topP := 0.9
 
 	req := &compatOpenAIChatRequest{
-		Model:               " claude/claude-sonnet-4-5 ",
+		Model:               " claude/claude-opus-4-8 ",
 		MaxTokens:           &maxTokens,
 		MaxCompletionTokens: &maxCompletionTokens,
 		Temperature:         &temperature,
@@ -54,10 +54,10 @@ func TestCompatOpenAIChatToClaudeRequest(t *testing.T) {
 		t.Fatalf("compatOpenAIChatToClaudeRequest() error = %v", err)
 	}
 
-	if requestedModel != "claude/claude-sonnet-4-5" {
+	if requestedModel != "claude/claude-opus-4-8" {
 		t.Fatalf("requestedModel = %q", requestedModel)
 	}
-	if got.Model != "claude-sonnet-4-5" {
+	if got.Model != "claude-opus-4-8" {
 		t.Fatalf("model = %q", got.Model)
 	}
 	systemText, ok := got.System.(string)
@@ -98,7 +98,7 @@ func TestCompatOpenAIChatToClaudeRequest(t *testing.T) {
 
 func TestCompatOpenAIChatToClaudeRequest_Stream(t *testing.T) {
 	req := &compatOpenAIChatRequest{
-		Model:    "claude/claude-sonnet-4-5",
+		Model:    "claude/claude-sonnet-4-6",
 		Stream:   true,
 		Messages: []compatMessage{{Role: "user", Content: json.RawMessage(`"hello"`)}},
 	}
@@ -107,7 +107,7 @@ func TestCompatOpenAIChatToClaudeRequest_Stream(t *testing.T) {
 	if err != nil {
 		t.Fatalf("compatOpenAIChatToClaudeRequest() error = %v", err)
 	}
-	if requestedModel != "claude/claude-sonnet-4-5" {
+	if requestedModel != "claude/claude-sonnet-4-6" {
 		t.Fatalf("requestedModel = %q", requestedModel)
 	}
 	if got.Stream == nil || !*got.Stream {
@@ -254,11 +254,11 @@ func TestResolveCompatModelAliases(t *testing.T) {
 		wantModel     string
 		wantRequested string
 	}{
-		{"claude/claude-sonnet-4-5", domain.ProviderClaude, "claude-sonnet-4-5", "claude/claude-sonnet-4-5"},
-		{"anthropic/claude-sonnet-4-5", domain.ProviderClaude, "claude-sonnet-4-5", "claude/claude-sonnet-4-5"},
-		{"claude-sonnet-4-5", domain.ProviderClaude, "claude-sonnet-4-5", "claude/claude-sonnet-4-5"},
-		{"anthropic/claude-sonnet-4.5", domain.ProviderClaude, "claude-sonnet-4-5", "claude/claude-sonnet-4-5"},
-		{"claude-sonnet-4-5-20250929", domain.ProviderClaude, "claude-sonnet-4-5", "claude/claude-sonnet-4-5"},
+		{"claude/claude-sonnet-4-6", domain.ProviderClaude, "claude-sonnet-4-6", "claude/claude-sonnet-4-6"},
+		{"anthropic/claude-sonnet-4-6", domain.ProviderClaude, "claude-sonnet-4-6", "claude/claude-sonnet-4-6"},
+		{"claude-sonnet-4-6", domain.ProviderClaude, "claude-sonnet-4-6", "claude/claude-sonnet-4-6"},
+		{"anthropic/claude-sonnet-4.6", domain.ProviderClaude, "claude-sonnet-4-6", "claude/claude-sonnet-4-6"},
+		{"claude-sonnet-4.6", domain.ProviderClaude, "claude-sonnet-4-6", "claude/claude-sonnet-4-6"},
 		{"anthropic/claude-opus-4.6", domain.ProviderClaude, "claude-opus-4-6", "claude/claude-opus-4-6"},
 		{"claude-opus-4-1-20250805", domain.ProviderClaude, "claude-opus-4-1", "claude/claude-opus-4-1"},
 		{"anthropic/claude-haiku-4.5", domain.ProviderClaude, "claude-haiku-4-5", "claude/claude-haiku-4-5"},
@@ -295,7 +295,7 @@ func TestCompatOpenAIChatToClaudeRequestErrors(t *testing.T) {
 		{
 			name: "tools",
 			req: &compatOpenAIChatRequest{
-				Model:    "claude/claude-sonnet-4-5",
+				Model:    "claude/claude-sonnet-4-6",
 				Tools:    json.RawMessage(`[{"type":"function"}]`),
 				Messages: []compatMessage{{Role: "user", Content: json.RawMessage(`"hello"`)}},
 			},
@@ -304,7 +304,7 @@ func TestCompatOpenAIChatToClaudeRequestErrors(t *testing.T) {
 		{
 			name: "tool choice",
 			req: &compatOpenAIChatRequest{
-				Model:      "claude/claude-sonnet-4-5",
+				Model:      "claude/claude-sonnet-4-6",
 				ToolChoice: json.RawMessage(`"auto"`),
 				Messages:   []compatMessage{{Role: "user", Content: json.RawMessage(`"hello"`)}},
 			},
@@ -320,13 +320,13 @@ func TestCompatOpenAIChatToClaudeRequestErrors(t *testing.T) {
 		},
 		{
 			name:    "missing messages",
-			req:     &compatOpenAIChatRequest{Model: "claude/claude-sonnet-4-5"},
+			req:     &compatOpenAIChatRequest{Model: "claude/claude-sonnet-4-6"},
 			wantErr: "messages is required",
 		},
 		{
 			name: "unsupported role",
 			req: &compatOpenAIChatRequest{
-				Model: "claude/claude-sonnet-4-5",
+				Model: "claude/claude-sonnet-4-6",
 				Messages: []compatMessage{
 					{Role: "tool", Content: json.RawMessage(`"hello"`)},
 				},
@@ -336,7 +336,7 @@ func TestCompatOpenAIChatToClaudeRequestErrors(t *testing.T) {
 		{
 			name: "unsupported content part",
 			req: &compatOpenAIChatRequest{
-				Model: "claude/claude-sonnet-4-5",
+				Model: "claude/claude-sonnet-4-6",
 				Messages: []compatMessage{
 					{Role: "user", Content: json.RawMessage(`[{"type":"image_url","image_url":{"url":"https://example.com"}}]`)},
 				},
@@ -450,7 +450,7 @@ func TestCompatGeminiToOpenAIChatResponse(t *testing.T) {
 func TestCompatClaudeToOpenAIChatResponse(t *testing.T) {
 	body := []byte(`{
 		"id": "msg_123",
-		"model": "claude-sonnet-4-5",
+		"model": "claude-sonnet-4-6",
 		"stop_reason": "max_tokens",
 		"content": [
 			{"type":"text","text":"hello"},
@@ -463,7 +463,7 @@ func TestCompatClaudeToOpenAIChatResponse(t *testing.T) {
 		}
 	}`)
 
-	got, err := compatClaudeToOpenAIChatResponse(body, "claude/claude-sonnet-4-5")
+	got, err := compatClaudeToOpenAIChatResponse(body, "claude/claude-sonnet-4-6")
 	if err != nil {
 		t.Fatalf("compatClaudeToOpenAIChatResponse() error = %v", err)
 	}
@@ -471,7 +471,7 @@ func TestCompatClaudeToOpenAIChatResponse(t *testing.T) {
 	if got.Object != "chat.completion" {
 		t.Fatalf("object = %q", got.Object)
 	}
-	if got.Model != "claude/claude-sonnet-4-5" {
+	if got.Model != "claude/claude-sonnet-4-6" {
 		t.Fatalf("model = %q", got.Model)
 	}
 	if len(got.Choices) != 1 {
@@ -525,7 +525,7 @@ func TestHandleCompatListModels(t *testing.T) {
 	for _, item := range body.Data {
 		ids[item.ID] = true
 	}
-	if !ids["claude/claude-sonnet-4-5"] {
+	if !ids["claude/claude-sonnet-4-6"] {
 		t.Fatalf("compat models missing claude model: %#v", ids)
 	}
 	if !ids["claude/claude-fable-5"] {
@@ -604,7 +604,7 @@ func TestHandleCompatOpenAIChatCompletions_MinimalLoop(t *testing.T) {
 			if err := json.Unmarshal(bodyBytes, &body); err != nil {
 				t.Fatalf("json.Unmarshal(upstream body) error = %v", err)
 			}
-			if body["model"] != "claude-sonnet-4-5" {
+			if body["model"] != "claude-sonnet-4-6" {
 				t.Fatalf("model = %#v", body["model"])
 			}
 			system, ok := body["system"].([]any)
@@ -635,7 +635,7 @@ func TestHandleCompatOpenAIChatCompletions_MinimalLoop(t *testing.T) {
 
 			respBody := `{
 				"id":"msg_compat_1",
-				"model":"claude-sonnet-4-5",
+				"model":"claude-sonnet-4-6",
 				"stop_reason":"end_turn",
 				"content":[{"type":"text","text":"compat ok"}],
 				"usage":{"input_tokens":11,"output_tokens":7}
@@ -650,7 +650,7 @@ func TestHandleCompatOpenAIChatCompletions_MinimalLoop(t *testing.T) {
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"messages":[
 			{"role":"system","content":"system prompt"},
 			{"role":"user","content":"hello"}
@@ -675,7 +675,7 @@ func TestHandleCompatOpenAIChatCompletions_MinimalLoop(t *testing.T) {
 	if resp.Object != "chat.completion" {
 		t.Fatalf("object = %q", resp.Object)
 	}
-	if resp.Model != "claude/claude-sonnet-4-5" {
+	if resp.Model != "claude/claude-sonnet-4-6" {
 		t.Fatalf("model = %q", resp.Model)
 	}
 	if len(resp.Choices) != 1 || resp.Choices[0].Message.Content != "compat ok" {
@@ -694,7 +694,7 @@ func TestHandleCompatOpenAIChatCompletions_LogsRawCompatClientRequest(t *testing
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			respBody := `{
 				"id":"msg_compat_log_1",
-				"model":"claude-sonnet-4-5",
+				"model":"claude-sonnet-4-6",
 				"stop_reason":"end_turn",
 				"content":[{"type":"text","text":"compat ok"}],
 				"usage":{"input_tokens":11,"output_tokens":7}
@@ -709,7 +709,7 @@ func TestHandleCompatOpenAIChatCompletions_LogsRawCompatClientRequest(t *testing
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"reasoning_effort":"max",
 		"messages":[
 			{"role":"system","content":"system prompt"},
@@ -751,7 +751,7 @@ func TestHandleCompatOpenAIChatCompletions_LogsRawCompatClientRequest(t *testing
 		t.Fatalf("artifact client = %#v", artifact["client"])
 	}
 	clientBody, _ := client["body_excerpt"].(string)
-	if !strings.Contains(clientBody, `"claude/claude-sonnet-4-5"`) {
+	if !strings.Contains(clientBody, `"claude/claude-sonnet-4-6"`) {
 		t.Fatalf("client.body_excerpt = %q, want raw compat model", clientBody)
 	}
 	if !strings.Contains(clientBody, `"reasoning_effort":"max"`) {
@@ -762,7 +762,7 @@ func TestHandleCompatOpenAIChatCompletions_LogsRawCompatClientRequest(t *testing
 		t.Fatalf("artifact upstream_request = %#v", artifact["upstream_request"])
 	}
 	upstreamBody, _ := upstreamRequest["body_excerpt"].(string)
-	if !strings.Contains(upstreamBody, `"claude-sonnet-4-5"`) {
+	if !strings.Contains(upstreamBody, `"claude-sonnet-4-6"`) {
 		t.Fatalf("upstream_request.body_excerpt = %q, want translated model", upstreamBody)
 	}
 	if strings.Contains(upstreamBody, "reasoning_effort") {
@@ -927,7 +927,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamLoop(t *testing.T) {
 
 			respBody := strings.Join([]string{
 				`event: message_start`,
-				`data: {"type":"message_start","message":{"id":"msg_stream_1","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-5","stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":1}}}`,
+				`data: {"type":"message_start","message":{"id":"msg_stream_1","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-6","stop_reason":null,"stop_sequence":null,"usage":{"input_tokens":11,"output_tokens":1}}}`,
 				``,
 				`event: content_block_delta`,
 				`data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"hello"}}`,
@@ -952,7 +952,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamLoop(t *testing.T) {
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"stream": true,
 		"messages":[
 			{"role":"system","content":"system prompt"},
@@ -1018,7 +1018,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamLoopForwardsClaudePing(t *testi
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			respBody := strings.Join([]string{
 				`event: message_start`,
-				`data: {"type":"message_start","message":{"id":"msg_stream_ping","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-5","stop_reason":null,"stop_sequence":null}}`,
+				`data: {"type":"message_start","message":{"id":"msg_stream_ping","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-6","stop_reason":null,"stop_sequence":null}}`,
 				``,
 				`event: ping`,
 				`data: {"type":"ping"}`,
@@ -1046,7 +1046,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamLoopForwardsClaudePing(t *testi
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"stream": true,
 		"messages":[{"role":"user","content":"hello"}]
 	}`
@@ -1284,7 +1284,7 @@ func TestHandleCompatOpenAIChatCompletions_RateLimited(t *testing.T) {
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			respBody := `{
 				"id":"msg_compat_1",
-				"model":"claude-sonnet-4-5",
+				"model":"claude-sonnet-4-6",
 				"stop_reason":"end_turn",
 				"content":[{"type":"text","text":"compat ok"}]
 			}`
@@ -1299,7 +1299,7 @@ func TestHandleCompatOpenAIChatCompletions_RateLimited(t *testing.T) {
 	srv.compatLimiter = newCompatRateLimiter(1, 1)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"messages":[{"role":"user","content":"hello"}]
 	}`
 	makeReq := func() *http.Request {
@@ -1341,7 +1341,7 @@ func TestHandleCompatOpenAIChatCompletions_RateLimited(t *testing.T) {
 func TestHandleCompatOpenAIChatCompletions_LogsConvertFailure(t *testing.T) {
 	upstreamClient := &http.Client{
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
-			respBody := `{"id":"msg_bad","model":"claude-sonnet-4-5","content":"wrong-shape"}`
+			respBody := `{"id":"msg_bad","model":"claude-sonnet-4-6","content":"wrong-shape"}`
 			return &http.Response{
 				StatusCode: http.StatusOK,
 				Header:     make(http.Header),
@@ -1352,7 +1352,7 @@ func TestHandleCompatOpenAIChatCompletions_LogsConvertFailure(t *testing.T) {
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"messages":[{"role":"user","content":"hello"}]
 	}`
 	req := httptest.NewRequest(http.MethodPost, "/compat/v1/chat/completions", strings.NewReader(reqBody))
@@ -1386,7 +1386,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamIncompleteWritesLifecycleFailur
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			respBody := strings.Join([]string{
 				`event: message_start`,
-				`data: {"type":"message_start","message":{"id":"msg_stream_incomplete","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-5"}}`,
+				`data: {"type":"message_start","message":{"id":"msg_stream_incomplete","type":"message","role":"assistant","content":[],"model":"claude-sonnet-4-6"}}`,
 				``,
 				`event: content_block_delta`,
 				`data: {"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"hello"}}`,
@@ -1405,7 +1405,7 @@ func TestHandleCompatOpenAIChatCompletions_StreamIncompleteWritesLifecycleFailur
 	srv := newCompatTestServer(t, upstreamClient)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"stream": true,
 		"messages":[{"role":"user","content":"hello"}]
 	}`
@@ -1450,7 +1450,7 @@ func TestHandleCompatOpenAIChatCompletions_TraceLogsRawClientBody(t *testing.T) 
 		Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 			respBody := `{
 				"id":"msg_compat_trace_1",
-				"model":"claude-sonnet-4-5",
+				"model":"claude-sonnet-4-6",
 				"stop_reason":"end_turn",
 				"content":[{"type":"text","text":"compat ok"}]
 			}`
@@ -1470,7 +1470,7 @@ func TestHandleCompatOpenAIChatCompletions_TraceLogsRawClientBody(t *testing.T) 
 	defer slog.SetDefault(oldLogger)
 
 	reqBody := `{
-		"model":"claude/claude-sonnet-4-5",
+		"model":"claude/claude-sonnet-4-6",
 		"messages":[{"role":"user","content":"hello"}],
 		"reasoning_effort":"max"
 	}`

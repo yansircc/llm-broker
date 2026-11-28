@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/yansircc/llm-broker/internal/domain"
 )
@@ -30,6 +31,16 @@ func TestRetiredModelsRejectBeforeSchedulingBuildingOrProbing(t *testing.T) {
 		{codex, "gpt-5.3-codex-spark", "gpt-6-luna"},
 		{codex, "gpt-5.2", "gpt-6.1-sol"},
 		{codex, "gpt-5.2-2025-12-11", "gpt-6.1-sol"},
+		{codex, "gpt-5.2-codex", "gpt-5.6-sol"},
+		{codex, "gpt-5.2-codex-2026-01-14", "gpt-5.6-sol"},
+		{codex, "gpt-5.1-codex", "gpt-5.6-sol"},
+		{codex, " GPT-5.1-CODEX-MAX ", "gpt-5.6-sol"},
+		{codex, "gpt-5.1-codex-mini", "gpt-5.6-terra"},
+		{codex, "gpt-5-codex", "gpt-5.6-sol"},
+		{codex, "gpt-5-codex-mini", "gpt-5.6-terra"},
+		{codex, "codex-1", "gpt-5.6-sol"},
+		{codex, "gpt-5.1", "gpt-6-sol"},
+		{codex, "gpt-5", "gpt-6-sol"},
 		{claude, "claude-opus-4", "claude-opus-4-8"},
 		{claude, "claude-opus-4-20250514", "claude-opus-4-8"},
 		{claude, "claude-opus-4.0", "claude-opus-4-8"},
@@ -86,7 +97,7 @@ func TestModelRetirementPreservesActiveSelectionsAndHistoricalCost(t *testing.T)
 		}
 	}
 	// Older does not mean retired; these retain their established selection semantics.
-	for _, id := range []string{"claude-sonnet-4-5", "claude-opus-4-5", "claude-haiku-4-5"} {
+	for _, id := range []string{"claude-sonnet-4-6", "claude-opus-4-6", "claude-haiku-4-5"} {
 		if _, err := normalizeClaudeModelID(id); err != nil {
 			t.Errorf("still-supported %s: %v", id, err)
 		}
@@ -105,4 +116,53 @@ func TestModelRetirementPreservesActiveSelectionsAndHistoricalCost(t *testing.T)
 	if _, err := codex.BuildRequest(context.Background(), &RelayInput{RawBody: raw}, &domain.Account{Subject: "subject"}, "unused"); err != nil {
 		t.Fatalf("unrelated model passthrough changed: %v", err)
 	}
+}
+
+func TestClaudeScheduledRetirementBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		model, alias, replacement string
+		deadline                  time.Time
+	}{
+		{"claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-sonnet-5-5", time.Date(2026, time.November, 30, 0, 0, 0, 0, time.UTC)},
+		{"claude-opus-4-5", "claude-opus-4.5", "claude-opus-5-5", time.Date(2027, time.January, 22, 0, 0, 0, 0, time.UTC)},
+	} {
+		for _, delta := range []time.Duration{-time.Nanosecond, 0, time.Nanosecond} {
+			now := tc.deadline.Add(delta)
+			t.Run(tc.model+now.Format(time.RFC3339Nano), func(t *testing.T) {
+				retired := delta >= 0
+				listed := false
+				for _, model := range claudeSupportedModelsAt(now) {
+					listed = listed || model.ID == tc.model
+				}
+				if listed == retired {
+					t.Fatalf("listed=%v at %s, retired=%v", listed, now, retired)
+				}
+				for _, id := range []string{tc.model, tc.alias} {
+					err := validateClaudeModelRetirementAt(id, now)
+					if retired {
+						assertRetiredModelError(t, err, tc.replacement)
+					} else if err != nil {
+						t.Fatalf("premature retirement of %s: %v", id, err)
+					}
+				}
+				// Lifecycle changes cannot rewrite the cost of historical usage.
+				d := NewClaudeDriver(ClaudeConfig{}, NoopStainlessStore{}, 4)
+				if got := d.CalcCost(tc.model, &Usage{InputTokens: 1000000, OutputTokens: 1000000}); got != map[string]float64{"claude-sonnet-4-5": 18, "claude-opus-4-5": 30}[tc.model] {
+					t.Fatalf("historical cost changed: %v", got)
+				}
+			})
+		}
+	}
+}
+
+func TestClaudeOpus47NativeContextWindow(t *testing.T) {
+	for _, model := range claudeSupportedModels() {
+		if model.ID == "claude-opus-4-7" {
+			if model.ContextWindow != 1000000 {
+				t.Fatalf("context_window=%d, want 1000000", model.ContextWindow)
+			}
+			return
+		}
+	}
+	t.Fatal("claude-opus-4-7 missing from catalog")
 }

@@ -313,7 +313,7 @@ func TestClaudeBuildRequestRejectsUnsupportedModelsLocally(t *testing.T) {
 	})
 
 	t.Run("compat-only alias remains rejected on native path", func(t *testing.T) {
-		body := buildClaudeRequestBody(t, "claude-sonnet-4-5-20250929", map[string]interface{}{
+		body := buildClaudeRequestBody(t, "claude-sonnet-4.6", map[string]interface{}{
 			"max_tokens": 1,
 			"messages": []interface{}{
 				map[string]interface{}{"role": "user", "content": "hello"},

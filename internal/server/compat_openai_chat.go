@@ -303,7 +303,7 @@ func resolveCompatModel(model string) (domain.Provider, string, string, error) {
 	case providerPrefix == "claude" || providerPrefix == "anthropic" || (providerPrefix == "" && strings.HasPrefix(baseModel, "claude-")):
 		baseModel = driver.ClaudeCompatCanonicalModel(baseModel)
 		if !strings.HasPrefix(baseModel, "claude-") {
-			return "", "", "", errCompat("model must be a claude model, e.g. claude/claude-sonnet-4-5")
+			return "", "", "", errCompat("model must be a claude model, e.g. claude/claude-sonnet-5-5")
 		}
 		return domain.ProviderClaude, baseModel, "claude/" + baseModel, nil
 
@@ -314,7 +314,7 @@ func resolveCompatModel(model string) (domain.Provider, string, string, error) {
 		return domain.ProviderGemini, baseModel, "gemini/" + baseModel, nil
 	}
 
-	return "", "", "", errCompat("model must be a claude or gemini model, e.g. claude/claude-sonnet-4-5 or gemini/gemini-2.5-flash")
+	return "", "", "", errCompat("model must be a claude or gemini model, e.g. claude/claude-sonnet-5-5 or gemini/gemini-2.5-flash")
 }
 
 func compatSupportedProviders() []domain.Provider {

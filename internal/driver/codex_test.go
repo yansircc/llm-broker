@@ -175,7 +175,7 @@ func TestCodexPreflightStreamDoesNotTreatOutputTextAsCapacityEffect(t *testing.T
 func TestCodexBuildRequestUsesSubjectForAccountHeader(t *testing.T) {
 	d := NewCodexDriver(CodexConfig{APIURL: "https://chatgpt.com/backend-api/codex"})
 	input := &RelayInput{
-		RawBody: []byte(`{"model":"gpt-5.1-codex"}`),
+		RawBody: []byte(`{"model":"gpt-6.1-sol"}`),
 		Headers: make(http.Header),
 	}
 	acct := &domain.Account{
