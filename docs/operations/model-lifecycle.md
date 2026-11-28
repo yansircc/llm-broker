@@ -1,5 +1,8 @@
 # Model catalog lifecycle
 
+For model support audits and updates, use the project
+[`model-align` Skill](../../.agents/skills/model-align/SKILL.md).
+
 Provider model availability and retirement rules live in `internal/driver`.
 Catalog visibility and request validation use the same model entry; the relay
 never substitutes the suggested replacement. Pricing entries remain available

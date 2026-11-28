@@ -1,0 +1,4 @@
+interface:
+  display_name: "模型对齐"
+  short_description: "核对 Codex 与 Claude 模型支持、参数、退役计划及上线验证证据"
+  default_prompt: "使用 $model-align 核对本项目 Codex 和 Claude 的模型适配，并按本次授权范围完成更新与验证。"
