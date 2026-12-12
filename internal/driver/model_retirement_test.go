@@ -21,8 +21,8 @@ func TestRetiredModelsRejectBeforeSchedulingBuildingOrProbing(t *testing.T) {
 		model  string
 		use    string
 	}{
-		{codex, "gpt-5.5", "gpt-6.1-sol"},
-		{codex, "gpt-5.5-2026-04-23", "gpt-6.1-sol"},
+		{codex, "gpt-5.5", "gpt-6.2-sol"},
+		{codex, "gpt-5.5-2026-04-23", "gpt-6.2-sol"},
 		{codex, " GPT-5.4 ", "gpt-6-sol"},
 		{codex, "gpt-5.4-2026-03-05", "gpt-6-sol"},
 		{codex, "gpt-5.4-mini", "gpt-6-luna"},
@@ -31,14 +31,14 @@ func TestRetiredModelsRejectBeforeSchedulingBuildingOrProbing(t *testing.T) {
 		{codex, "gpt-5.3-codex-spark", "gpt-6-luna"},
 		{codex, "gpt-5.2", "gpt-6.1-sol"},
 		{codex, "gpt-5.2-2025-12-11", "gpt-6.1-sol"},
-		{codex, "gpt-5.2-codex", "gpt-5.6-sol"},
-		{codex, "gpt-5.2-codex-2026-01-14", "gpt-5.6-sol"},
-		{codex, "gpt-5.1-codex", "gpt-5.6-sol"},
-		{codex, " GPT-5.1-CODEX-MAX ", "gpt-5.6-sol"},
-		{codex, "gpt-5.1-codex-mini", "gpt-5.6-terra"},
-		{codex, "gpt-5-codex", "gpt-5.6-sol"},
-		{codex, "gpt-5-codex-mini", "gpt-5.6-terra"},
-		{codex, "codex-1", "gpt-5.6-sol"},
+		{codex, "gpt-5.2-codex", "gpt-6.2-sol"},
+		{codex, "gpt-5.2-codex-2026-01-14", "gpt-6.2-sol"},
+		{codex, "gpt-5.1-codex", "gpt-6.2-sol"},
+		{codex, " GPT-5.1-CODEX-MAX ", "gpt-6.2-sol"},
+		{codex, "gpt-5.1-codex-mini", "gpt-6.1-terra"},
+		{codex, "gpt-5-codex", "gpt-6.2-sol"},
+		{codex, "gpt-5-codex-mini", "gpt-6.1-terra"},
+		{codex, "codex-1", "gpt-6.2-sol"},
 		{codex, "gpt-5.1", "gpt-6-sol"},
 		{codex, "gpt-5", "gpt-6-sol"},
 		{claude, "claude-opus-4", "claude-opus-4-8"},
@@ -101,9 +101,6 @@ func TestModelRetirementPreservesActiveSelectionsAndHistoricalCost(t *testing.T)
 		if _, err := normalizeClaudeModelID(id); err != nil {
 			t.Errorf("still-supported %s: %v", id, err)
 		}
-	}
-	if got := codex.probeModel(); got != "gpt-5.6-sol" {
-		t.Fatalf("default probe changed to %s", got)
 	}
 	if got := codex.CalcCost("gpt-5.5", &Usage{InputTokens: 1000000, OutputTokens: 1000000}); got != 87.5 {
 		t.Fatalf("historical GPT-5.5 cost = %v", got)

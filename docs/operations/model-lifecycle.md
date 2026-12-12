@@ -8,6 +8,30 @@ Catalog visibility and request validation use the same model entry; the relay
 never substitutes the suggested replacement. Pricing entries remain available
 for historical usage after selection is retired.
 
+## Codex model catalog and retirement
+
+The relay lists the Codex models maintained in `internal/driver/codex_models.go`.
+It does not fetch an upstream model catalog. Successful requests can change the
+model used for subsequent quota probes. The cold-start probe uses `gpt-6.2-sol`.
+
+OpenAI began rolling out `gpt-6.3-astra` to Codex on December 11, 2026. The
+relay lists an 872,000-token maximum configurable Codex context for GPT-6.3
+Astra and GPT-6.2 Sol. Their Codex defaults are 272,000 and 500,000 tokens,
+respectively. The public OpenAI API documents a 1,050,000-token window for
+these models. GPT-6.3 Astra shares GPT-6.2 Astra's Standard pricing, including
+the higher rates above 272,000 input tokens. Access during rollout depends on
+the selected account or workspace.
+[Codex models](https://learn.chatgpt.com/docs/models)
+· [GPT-6.3 Astra API model](https://developers.openai.com/api/docs/models/gpt-6.3-astra)
+
+OpenAI removed GPT-5.6 Sol and Terra from most Codex pickers on December 2
+and announced affected thread migration starting December 23. Production
+request logs show both models still completed requests after December 2.
+They remain selectable pending verification of upstream support on the relay.
+Existing retirement hints that pointed to GPT-5.6 Sol or Terra now point to
+GPT-6.2 Sol or GPT-6.1 Terra, respectively.
+[Codex retirement notice](https://learn.chatgpt.com/docs/models#gpt-56-sol-and-terra-retirement)
+
 ## Codex: verified 2026-11-28
 
 Minimal requests through the production ChatGPT-authenticated relay returned

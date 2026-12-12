@@ -22,7 +22,7 @@ type CodexDriver struct {
 	// health checks track whatever model clients currently use, instead of a
 	// hardcoded name that silently 400s once the provider drops it. Shared
 	// across all accounts (the driver is a singleton); empty until the first
-	// success after startup, where probeModel falls back to the catalog.
+	// success after startup, where probeModel uses the default probe model.
 	lastGoodModel atomic.Pointer[string]
 }
 
@@ -31,15 +31,12 @@ func NewCodexDriver(cfg CodexConfig) *CodexDriver {
 }
 
 // probeModel returns the model to use for health-check probes: the live
-// observed model if known, else the catalog's primary entry.
+// observed model if known, else the supported Sol default.
 func (d *CodexDriver) probeModel() string {
 	if m := d.lastGoodModel.Load(); m != nil && *m != "" {
 		return *m
 	}
-	if models := d.Models(); len(models) > 0 {
-		return models[0].ID
-	}
-	return "gpt-5.6-sol"
+	return "gpt-6.2-sol"
 }
 
 // noteGoodModel records a model that a real relay request succeeded with,

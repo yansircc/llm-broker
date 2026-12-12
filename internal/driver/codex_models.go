@@ -50,35 +50,37 @@ var (
 )
 
 var codexModelEntries = []codexModelEntry{
-	{PublicID: "gpt-5.6-sol", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT56SolPricing},
+	// The ChatGPT-authenticated Codex channel supports up to 872k for these models.
+	{PublicID: "gpt-6.2-sol", ContextWindow: 872000, Advertise: true, Pricing: codexGPT62SolPricing},
+	{PublicID: "gpt-6.3-astra", ContextWindow: 872000, Advertise: true, Pricing: codexGPT62AstraPricing},
 	{PublicID: "gpt-6.2-astra", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT62AstraPricing},
-	{PublicID: "gpt-6.2-sol", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT62SolPricing},
 	{PublicID: "gpt-6.1-sol", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT61SolPricing},
 	{PublicID: "gpt-6.1-terra", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT61TerraPricing},
 	{PublicID: "gpt-6-sol", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT6SolPricing},
 	{PublicID: "gpt-6-luna", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT6LunaPricing},
+	{PublicID: "gpt-5.6-sol", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT56SolPricing},
 	{PublicID: "gpt-5.6-terra", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT56TerraPricing},
 	{PublicID: "gpt-5.6-luna", ContextWindow: 400000, Advertise: true, Pricing: codexGPT56LunaPricing},
 	{PublicID: "gpt-6-astra", ContextWindow: 1050000, Advertise: true, Pricing: codexGPT6AstraPricing},
 	{PublicID: "gpt-5.6", ContextWindow: 1050000, Advertise: false, Pricing: codexGPT56SolPricing},
 	// Retired/deprecated in ChatGPT-authenticated Codex, not necessarily in the API.
 	// https://learn.chatgpt.com/docs/models#deprecated-codex-models
-	{PublicID: "gpt-5.5", ContextWindow: 400000, ReplacedBy: "gpt-6.1-sol", Pricing: codexGPT55Pricing},
+	{PublicID: "gpt-5.5", ContextWindow: 400000, ReplacedBy: "gpt-6.2-sol", Pricing: codexGPT55Pricing},
 	{PublicID: "gpt-5.4", ContextWindow: 1050000, ReplacedBy: "gpt-6-sol", Pricing: codexGPT54Pricing},
 	{PublicID: "gpt-5.4-mini", ContextWindow: 1050000, ReplacedBy: "gpt-6-luna", Pricing: codexGPT54MiniPricing},
 	{PublicID: "gpt-5.3-codex", ContextWindow: 400000, ReplacedBy: "gpt-6.1-sol", Pricing: codexDefaultPricing},
 	{PublicID: "gpt-5.3-codex-spark", ContextWindow: 128000, ReplacedBy: "gpt-6-luna", Family: "bengalfox", Pricing: codexDefaultPricing},
 	// Confirmed unsupported by the ChatGPT Codex upstream on 2026-11-28.
-	{PublicID: "gpt-5.2-codex", ContextWindow: 400000, ReplacedBy: "gpt-5.6-sol", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5.2-codex", ContextWindow: 400000, ReplacedBy: "gpt-6.2-sol", Pricing: codexDefaultPricing},
 	{PublicID: "gpt-5.2", ContextWindow: 400000, ReplacedBy: "gpt-6.1-sol", Pricing: codexDefaultPricing},
-	{PublicID: "gpt-5.1-codex-max", ContextWindow: 400000, ReplacedBy: "gpt-5.6-sol", Pricing: codexDefaultPricing},
-	{PublicID: "gpt-5.1-codex", ContextWindow: 400000, ReplacedBy: "gpt-5.6-sol", Pricing: codexDefaultPricing},
-	{PublicID: "gpt-5.1-codex-mini", ContextWindow: 400000, ReplacedBy: "gpt-5.6-terra", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5.1-codex-max", ContextWindow: 400000, ReplacedBy: "gpt-6.2-sol", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5.1-codex", ContextWindow: 400000, ReplacedBy: "gpt-6.2-sol", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5.1-codex-mini", ContextWindow: 400000, ReplacedBy: "gpt-6.1-terra", Pricing: codexDefaultPricing},
 	{PublicID: "gpt-5.1", ContextWindow: 400000, ReplacedBy: "gpt-6-sol", Pricing: codexDefaultPricing},
-	{PublicID: "gpt-5-codex", ContextWindow: 192000, ReplacedBy: "gpt-5.6-sol", Pricing: codexDefaultPricing},
-	{PublicID: "gpt-5-codex-mini", ContextWindow: 192000, ReplacedBy: "gpt-5.6-terra", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5-codex", ContextWindow: 192000, ReplacedBy: "gpt-6.2-sol", Pricing: codexDefaultPricing},
+	{PublicID: "gpt-5-codex-mini", ContextWindow: 192000, ReplacedBy: "gpt-6.1-terra", Pricing: codexDefaultPricing},
 	{PublicID: "gpt-5", ContextWindow: 192000, ReplacedBy: "gpt-6-sol", Pricing: codexDefaultPricing},
-	{PublicID: "codex-1", ContextWindow: 192000, ReplacedBy: "gpt-5.6-sol", Pricing: codexDefaultPricing},
+	{PublicID: "codex-1", ContextWindow: 192000, ReplacedBy: "gpt-6.2-sol", Pricing: codexDefaultPricing},
 }
 
 func codexSupportedModels() []Model {

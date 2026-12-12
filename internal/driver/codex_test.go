@@ -642,21 +642,24 @@ func TestCodexModelsIncludesGPT6Family(t *testing.T) {
 	for _, model := range d.Models() {
 		models[model.ID] = model
 	}
-	for _, id := range []string{"gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol", "gpt-6.1-terra", "gpt-6-sol", "gpt-6-luna"} {
+	want := map[string]int{
+		"gpt-6.3-astra": 872000,
+		"gpt-6.2-sol":   872000,
+		"gpt-6.2-astra": 1050000,
+		"gpt-6.1-sol":   1050000,
+		"gpt-6.1-terra": 1050000,
+		"gpt-6-astra":   1050000,
+		"gpt-6-sol":     1050000,
+		"gpt-6-luna":    1050000,
+	}
+	for id, window := range want {
 		model, ok := models[id]
 		if !ok {
 			t.Fatalf("%s missing from codex model catalog", id)
 		}
-		if model.ContextWindow != 1050000 {
-			t.Fatalf("%s context_window = %d, want %d", id, model.ContextWindow, 1050000)
+		if model.ContextWindow != window {
+			t.Fatalf("%s context_window = %d, want %d", id, model.ContextWindow, window)
 		}
-	}
-}
-
-func TestCodexProbeModelDefaultsToGPT56Sol(t *testing.T) {
-	d := NewCodexDriver(CodexConfig{})
-	if got := d.probeModel(); got != "gpt-5.6-sol" {
-		t.Fatalf("probeModel() before traffic = %q, want gpt-5.6-sol", got)
 	}
 }
 
@@ -780,11 +783,6 @@ func TestCodexInterpretBadRequestRejects(t *testing.T) {
 func TestCodexProbeModelFollowsObservedModel(t *testing.T) {
 	d := NewCodexDriver(CodexConfig{APIURL: "https://chatgpt.com/backend-api/codex"})
 
-	// Before any traffic, probe falls back to the catalog's primary model.
-	if got, want := d.probeModel(), d.Models()[0].ID; got != want {
-		t.Fatalf("probeModel() before traffic = %q, want catalog primary %q", got, want)
-	}
-
 	// A successful standard-family relay updates the observed model.
 	d.Interpret(http.StatusOK, make(http.Header), nil, "gpt-5.6", nil)
 	if got := d.probeModel(); got != "gpt-5.6" {
@@ -799,9 +797,8 @@ func TestCodexProbeModelFollowsObservedModel(t *testing.T) {
 	}
 }
 
-func TestCodexProbeUsesObservedModelInBody(t *testing.T) {
+func TestCodexProbeUsesDefaultThenObservedModel(t *testing.T) {
 	d := NewCodexDriver(CodexConfig{APIURL: "https://chatgpt.com/backend-api/codex"})
-	d.Interpret(http.StatusOK, make(http.Header), nil, "gpt-5.6", nil)
 
 	var sentBody string
 	client := &http.Client{
@@ -819,17 +816,22 @@ func TestCodexProbeUsesObservedModelInBody(t *testing.T) {
 	if _, err := d.Probe(context.Background(), acct, "tok", client, ""); err != nil {
 		t.Fatalf("Probe() error = %v", err)
 	}
-	if !strings.Contains(sentBody, `"model":"gpt-5.6"`) {
-		t.Fatalf("probe body = %q, want it to use observed model gpt-5.6", sentBody)
+	if !strings.Contains(sentBody, `"model":"gpt-6.2-sol"`) {
+		t.Fatalf("probe body = %q, want default gpt-6.2-sol", sentBody)
+	}
+
+	d.Interpret(http.StatusOK, make(http.Header), nil, "gpt-6.3-astra", nil)
+	if _, err := d.Probe(context.Background(), acct, "tok", client, ""); err != nil {
+		t.Fatalf("Probe() after traffic error = %v", err)
+	}
+	if !strings.Contains(sentBody, `"model":"gpt-6.3-astra"`) {
+		t.Fatalf("probe body = %q, want observed gpt-6.3-astra", sentBody)
 	}
 }
 
-func TestCodexGPT62RequestAndProbeDefault(t *testing.T) {
+func TestCodexBuildRequestPassesAstraAndSolFields(t *testing.T) {
 	d := NewCodexDriver(CodexConfig{APIURL: "https://chatgpt.com/backend-api/codex/responses"})
-	if got := d.probeModel(); got != "gpt-5.6-sol" {
-		t.Fatalf("catalog addition changed default probe: %s", got)
-	}
-	for _, model := range []string{"gpt-6.2-astra", "gpt-6.2-sol"} {
+	for _, model := range []string{"gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"} {
 		t.Run(model, func(t *testing.T) {
 			raw := `{"model":"` + model + `","reasoning":{"effort":"max"},"service_tier":"fast","stream":true,"store":false,"input":[{"role":"user","content":[{"type":"input_image","image_url":"https://example.com/photo.png"}]}]}`
 			req, err := d.BuildRequest(context.Background(), &RelayInput{RawBody: []byte(raw), Headers: make(http.Header)}, &domain.Account{Subject: "acct-test"}, "test-token")
@@ -847,7 +849,7 @@ func TestCodexGPT62RequestAndProbeDefault(t *testing.T) {
 	}
 }
 
-func TestCodexCalcCostGPT62StandardPricing(t *testing.T) {
+func TestCodexCalcCostAstraAndSolStandardPricing(t *testing.T) {
 	// Standard API prices: Astra 8/.40/10/40, Sol 2/.10/2.50/10
 	// for uncached input / cached input / cache write / output, USD per MTok.
 	d := NewCodexDriver(CodexConfig{})
@@ -867,7 +869,7 @@ func TestCodexCalcCostGPT62StandardPricing(t *testing.T) {
 			for _, m := range []struct {
 				id   string
 				want float64
-			}{{"gpt-6.2-astra", tc.astra}, {"gpt-6.2-sol", tc.sol}} {
+			}{{"gpt-6.3-astra", tc.astra}, {"gpt-6.2-astra", tc.astra}, {"gpt-6.2-sol", tc.sol}} {
 				if got := d.CalcCost(m.id, tc.usage); math.Abs(got-m.want) > 1e-12 {
 					t.Errorf("%s cost %.12f, want %.12f", m.id, got, m.want)
 				}
