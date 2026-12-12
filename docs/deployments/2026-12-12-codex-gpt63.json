@@ -1,0 +1,175 @@
+{
+  "environment": "https://ccc.210k.cc",
+  "release_commit": "f135679e1aa6ed97c9d3876bfab11f8520d50181",
+  "checks": {
+    "service": {
+      "status": "pass",
+      "states": {
+        "blue": "inactive",
+        "green": "active"
+      },
+      "active_slot": "green",
+      "pid": 1305063,
+      "binary": "/usr/local/bin/llm-broker-green",
+      "file_sha256": "74dc2bb9bf4ec4ce9d67f1c271d39056f1bc2937f598a80b206ea76d2dc84e7d",
+      "process_sha256": "74dc2bb9bf4ec4ce9d67f1c271d39056f1bc2937f598a80b206ea76d2dc84e7d",
+      "local_sha256": "74dc2bb9bf4ec4ce9d67f1c271d39056f1bc2937f598a80b206ea76d2dc84e7d",
+      "revision": "f135679e1aa6ed97c9d3876bfab11f8520d50181",
+      "vcs_modified": false
+    },
+    "health": {
+      "http_status": 200,
+      "status": "pass"
+    },
+    "catalog_auth": {
+      "http_status": 401,
+      "status": "pass"
+    },
+    "native_catalog": {
+      "http_status": 200,
+      "status": "pass",
+      "models": {
+        "gpt-6.3-astra": 872000,
+        "gpt-6.2-sol": 872000,
+        "gpt-6.2-astra": 1050000,
+        "gpt-5.6-sol": 1050000,
+        "gpt-5.6-terra": 1050000,
+        "gpt-5.6-luna": 400000
+      },
+      "unexpected_retired": []
+    },
+    "compat_catalog": {
+      "http_status": 200,
+      "status": "pass",
+      "claude_opus_5_5_present": true
+    },
+    "retirement_hint": [
+      {
+        "model": "GPT-5.1-CODEX-MAX",
+        "replacement": "gpt-6.2-sol",
+        "http_status": 400,
+        "message": "model \"GPT-5.1-CODEX-MAX\" is retired on this ChatGPT-authenticated Codex relay; use \"gpt-6.2-sol\"",
+        "request_id": "codex-f135679-021907-gpt-5.1-codex-max",
+        "status": "pass"
+      },
+      {
+        "model": "gpt-5.1-codex-mini",
+        "replacement": "gpt-6.1-terra",
+        "http_status": 400,
+        "message": "model \"gpt-5.1-codex-mini\" is retired on this ChatGPT-authenticated Codex relay; use \"gpt-6.1-terra\"",
+        "request_id": "codex-f135679-021907-gpt-5.1-codex-mini",
+        "status": "pass"
+      }
+    ],
+    "live_inference": [
+      {
+        "model": "gpt-6.3-astra",
+        "request_id": "codex-f135679-021907-gpt-6.3-astra",
+        "path": "/openai/v1/responses",
+        "completed": true,
+        "status": "pass",
+        "http_status": 200,
+        "confirmed_request_id": "codex-f135679-021907-gpt-6.3-astra",
+        "response_id": "resp_0cbfedd2fc94a9f8016b1caf1c2f2487d2a5f1f939db897fff",
+        "returned_model": "gpt-6.3-astra",
+        "usage": {
+          "input_tokens": 18,
+          "output_tokens": 5,
+          "cache_read_tokens": 0,
+          "cache_create_tokens": 0
+        },
+        "answer": "OK",
+        "duration_ms": 2206,
+        "request_log": [
+          {
+            "id": 3440634,
+            "status": "ok",
+            "upstream_status": 0,
+            "upstream_error_type": "",
+            "input_tokens": 18,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "cache_create_tokens": 0,
+            "cost_usd": 0.000344,
+            "created_at": 1797041949
+          }
+        ],
+        "estimated_standard_cost_usd": 0.000344,
+        "usage_and_cost_match": true
+      },
+      {
+        "model": "gpt-6.2-sol",
+        "request_id": "codex-f135679-021907-gpt-6.2-sol",
+        "path": "/openai/v1/responses",
+        "completed": true,
+        "status": "pass",
+        "http_status": 200,
+        "confirmed_request_id": "codex-f135679-021907-gpt-6.2-sol",
+        "response_id": "resp_054f67ffc33c68db016b1caf1ede1087d2baaecb3d22fdd0de",
+        "returned_model": "gpt-6.2-sol",
+        "usage": {
+          "input_tokens": 18,
+          "output_tokens": 5,
+          "cache_read_tokens": 0,
+          "cache_create_tokens": 0
+        },
+        "answer": "OK",
+        "duration_ms": 6459,
+        "request_log": [
+          {
+            "id": 3440635,
+            "status": "ok",
+            "upstream_status": 0,
+            "upstream_error_type": "",
+            "input_tokens": 18,
+            "output_tokens": 5,
+            "cache_read_tokens": 0,
+            "cache_create_tokens": 0,
+            "cost_usd": 0.000086,
+            "created_at": 1797041956
+          }
+        ],
+        "estimated_standard_cost_usd": 0.000086,
+        "usage_and_cost_match": true
+      }
+    ]
+  },
+  "verified_at_utc": "2026-12-12T02:19:16+00:00",
+  "overall": "pass",
+  "previous_revision": "db0b256c3b33fab06140571526c1e2bd80b36a5f",
+  "deployment_strategy": "bluegreen",
+  "deployment_command": "SKIP_FRONTEND=1 SKIP_BROWSER_SMOKE=1 DEPLOY_STRATEGY=bluegreen TMPDIR=\"$PWD/web/node_modules/.cache/codex-model-release-f135679\" TMP_LOCAL=\"$PWD/web/node_modules/.cache/codex-model-release-f135679/llm-broker\" TMP_REMOTE=/var/lib/llm-broker/llm-broker-codex-f135679-new bash .agents/skills/deploy/scripts/deploy.sh",
+  "rollback_snapshot": "20261212T021732Z-bluegreen-deploy",
+  "rollback_command": "bash .agents/skills/deploy/scripts/restore.sh 20261212T021732Z-bluegreen-deploy",
+  "artifact": {
+    "go_version": "go1.26.2",
+    "os": "linux",
+    "arch": "amd64",
+    "cgo_enabled": false,
+    "frontend_tree": "1977c4dd869cd749bc0b7dc32d0a2cc10aae0fad"
+  },
+  "validation": {
+    "go_test": "pass: go test ./...",
+    "go_race": "pass: go test -race ./...",
+    "go_vet": "pass: go vet ./...",
+    "http_smoke": "pass: all 13 checks",
+    "database_invariants": {
+      "accounts": 4,
+      "quota_buckets": 4,
+      "distinct_bucket_keys": 4,
+      "empty_subjects": 0
+    }
+  },
+  "verification_scope": {
+    "codex_live_inference": "One standard, text-only streaming request per verified model through the production account pool.",
+    "cold_start_probe": "Default model and observed model selection verified at the driver probe boundary in local tests.",
+    "legacy_models": "GPT-5.6 model retention verified in the served catalog.",
+    "frontend": "Existing committed frontend artifact. Browser smoke skipped.",
+    "claude": "Compatibility catalog read back. Claude inference was outside the Codex release verification."
+  },
+  "sources": [
+    "https://learn.chatgpt.com/docs/whats-new/gpt-63-astra",
+    "https://learn.chatgpt.com/docs/models",
+    "https://developers.openai.com/api/docs/models/gpt-6.3-astra"
+  ]
+}
