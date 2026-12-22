@@ -120,7 +120,7 @@ func TestClaudeScheduledRetirementBoundaries(t *testing.T) {
 		model, alias, replacement string
 		deadline                  time.Time
 	}{
-		{"claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-sonnet-5-5", time.Date(2026, time.November, 30, 0, 0, 0, 0, time.UTC)},
+		{"claude-sonnet-4-5", "claude-sonnet-4-5-20250929", "claude-sonnet-5-6", time.Date(2026, time.November, 30, 0, 0, 0, 0, time.UTC)},
 		{"claude-opus-4-5", "claude-opus-4.5", "claude-opus-5-5", time.Date(2027, time.January, 22, 0, 0, 0, 0, time.UTC)},
 	} {
 		for _, delta := range []time.Duration{-time.Nanosecond, 0, time.Nanosecond} {

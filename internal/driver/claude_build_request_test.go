@@ -166,7 +166,7 @@ func TestClaudeBuildRequestNormalizesSystemEnvelopeForSonnet5(t *testing.T) {
 }
 
 func TestClaudeBuildRequestNormalizesSystemEnvelopeForCurrentModels(t *testing.T) {
-	for _, model := range []string{"claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1", "claude-fable-5-2"} {
+	for _, model := range []string{"claude-opus-5-6", "claude-sonnet-5-6", "claude-sonnet-5-5", "claude-haiku-5-5", "claude-fable-5-1", "claude-fable-5-2"} {
 		t.Run(model, func(t *testing.T) {
 			body := buildClaudeRequestBody(t, model, map[string]interface{}{
 				"max_tokens": 1,
@@ -190,18 +190,32 @@ func TestClaudeBuildRequestNormalizesSystemEnvelopeForCurrentModels(t *testing.T
 	}
 }
 
-func TestClaudeBuildRequestFable52PreservesThinkingAndHistory(t *testing.T) {
-	// Fable 5.2 binds preserved thinking to the preceding system, tools,
+func TestClaudeBuildRequestPreservesThinkingAndHistory(t *testing.T) {
+	for _, model := range []string{"claude-fable-5-2", "claude-opus-5-6", "claude-sonnet-5-6"} {
+		t.Run(model, func(t *testing.T) { checkClaudeThinkingHistory(t, model) })
+	}
+}
+
+func checkClaudeThinkingHistory(t *testing.T, model string) {
+	// These models bind preserved thinking to the preceding system, tools,
 	// and messages. Rebuilding a request must not change that prefix.
-	raw := []byte(`{"model":"claude-fable-5-2","max_tokens":1024,
+	fixture := []byte(`{"max_tokens":1024,
 		"thinking":{"type":"adaptive","block_binding":{"prefix_mismatch_behavior":"error"}},
-		"output_config":{"effort":"xhigh"},"speed":"fast",
+		"output_config":{"effort":"xhigh"},
 		"tools":[{"name":"lookup","description":"Look up a record","input_schema":{"type":"object"}}],
 		"messages":[{"role":"user","content":"hello"},
 			{"role":"assistant","content":[{"type":"redacted_thinking","data":"opaque-signed-block"},{"type":"text","text":"hi"}]},
 			{"role":"user","content":"continue"}]}`)
 	var original map[string]interface{}
-	if err := json.Unmarshal(raw, &original); err != nil {
+	if err := json.Unmarshal(fixture, &original); err != nil {
+		t.Fatal(err)
+	}
+	original["model"] = model
+	if model == "claude-fable-5-2" || model == "claude-opus-5-6" {
+		original["speed"] = "fast"
+	}
+	raw, err := json.Marshal(original)
+	if err != nil {
 		t.Fatal(err)
 	}
 	first := buildClaudeUpstreamBody(t, raw, false)

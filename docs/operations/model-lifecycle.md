@@ -53,11 +53,33 @@ and `response.completed`. They remain supported. This does not establish access
 for every ChatGPT account, or resolve the separately reported Astra rejection.
 No account entitlement cache or model fallback is introduced by this release.
 
+## Claude Opus and Sonnet 5.6 (2026-12-22)
+
+`claude-opus-5-6` and `claude-sonnet-5-6` use their public IDs upstream.
+Both have a native 1M context window and a 128K output limit. Standard
+input, output, cache read and five-minute write prices match their respective
+5.5 models. The relay estimates standard rates even for fast mode.
+
+Use Claude Code 2.1.354 or later. Access depends on the account and
+organization policy, including data retention requirements for Opus 5.6.
+The relay keeps Opus 5.5 as the suggested replacement for Opus 4.5.
+
+Native clients should omit thinking or use adaptive thinking, omit sampling
+parameters, avoid forced tool calls and preserve earlier turns when returning
+thinking blocks. The compatible API also accepts `claude-opus-5.6` and
+`claude-sonnet-5.6` and sends adaptive thinking with medium effort.
+
+[Claude Code](https://code.claude.com/docs/en/model-config)
+· [Model specifications](https://platform.claude.com/docs/en/about-claude/models/overview)
+· [Pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+· [Opus migration](https://platform.claude.com/docs/en/models/opus-5-6/migration-guide)
+· [Sonnet migration](https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide)
+
 ## Claude: scheduled retirement
 
 | Model | Local retirement boundary | Suggested replacement |
 | --- | --- | --- |
-| `claude-sonnet-4-5` | 2026-11-30 00:00:00 UTC | `claude-sonnet-5-5` |
+| `claude-sonnet-4-5` | 2026-11-30 00:00:00 UTC | `claude-sonnet-5-6` |
 | `claude-opus-4-5` | 2027-01-22 00:00:00 UTC | `claude-opus-5-5` |
 
 Anthropic publishes retirement dates without an exact time on its lifecycle

@@ -79,10 +79,22 @@ func TestClaudeCalcCost(t *testing.T) {
 			want:  0.01265,
 		},
 		{
+			name:  "opus 5.6",
+			model: "claude-opus-5-6",
+			usage: &Usage{InputTokens: 1000, OutputTokens: 200, CacheReadTokens: 300, CacheCreateTokens: 400},
+			want:  0.01006,
+		},
+		{
 			name:  "opus 5.5",
 			model: "claude-opus-5-5",
 			usage: &Usage{InputTokens: 1000, OutputTokens: 200, CacheReadTokens: 300, CacheCreateTokens: 400},
 			want:  0.01006,
+		},
+		{
+			name:  "sonnet 5.6",
+			model: "claude-sonnet-5-6",
+			usage: &Usage{InputTokens: 1000, OutputTokens: 200, CacheReadTokens: 300, CacheCreateTokens: 400},
+			want:  0.00503,
 		},
 		{
 			name:  "sonnet 5.5",
@@ -138,7 +150,7 @@ func TestClaudeModelsIncludeCurrentModels(t *testing.T) {
 		models[model.ID] = model
 	}
 
-	for _, id := range []string{"claude-opus-4-8", "claude-opus-5", "claude-opus-5-5", "claude-fable-5-1", "claude-fable-5-2", "claude-sonnet-5-5", "claude-haiku-5-5"} {
+	for _, id := range []string{"claude-opus-4-8", "claude-opus-5", "claude-opus-5-5", "claude-opus-5-6", "claude-fable-5-1", "claude-fable-5-2", "claude-sonnet-5-5", "claude-sonnet-5-6", "claude-haiku-5-5"} {
 		model, ok := models[id]
 		if !ok {
 			t.Fatalf("%s missing from Claude model catalog", id)

@@ -200,11 +200,13 @@ func TestCompatOpenAIChatToClaudeRequest_ModernEnvelopeForGeneration5(t *testing
 		canonical string
 	}{
 		{name: "sonnet", model: "anthropic/claude-sonnet-5.0", canonical: "claude-sonnet-5"},
+		{name: "sonnet 5.6", model: "anthropic/claude-sonnet-5.6", canonical: "claude-sonnet-5-6"},
 		{name: "sonnet 5.5", model: "anthropic/claude-sonnet-5.5", canonical: "claude-sonnet-5-5"},
 		{name: "haiku 5.5", model: "anthropic/claude-haiku-5.5", canonical: "claude-haiku-5-5"},
 		{name: "fable 5.1", model: "anthropic/claude-fable-5.1", canonical: "claude-fable-5-1"},
 		{name: "fable 5.2", model: "anthropic/claude-fable-5.2", canonical: "claude-fable-5-2"},
 		{name: "opus", model: "claude/claude-opus-5", canonical: "claude-opus-5"},
+		{name: "opus 5.6", model: "anthropic/claude-opus-5.6", canonical: "claude-opus-5-6"},
 		{name: "opus 5.5", model: "anthropic/claude-opus-5.5", canonical: "claude-opus-5-5"},
 	}
 
@@ -536,6 +538,11 @@ func TestHandleCompatListModels(t *testing.T) {
 	}
 	if !ids["claude/claude-fable-5-2"] {
 		t.Fatalf("compat models missing fable 5.2 model: %#v", ids)
+	}
+	for _, id := range []string{"claude/claude-opus-5-6", "claude/claude-sonnet-5-6"} {
+		if !ids[id] {
+			t.Errorf("compat models missing %s", id)
+		}
 	}
 	if !ids["claude/claude-sonnet-5"] {
 		t.Fatalf("compat models missing sonnet 5 model: %#v", ids)

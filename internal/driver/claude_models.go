@@ -54,6 +54,7 @@ var claudeModelEntries = []claudeModelEntry{
 	{PublicID: "claude-fable-5-1", UpstreamID: "claude-fable-5-1", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeFable51Pricing},
 	{PublicID: "claude-fable-5-2", UpstreamID: "claude-fable-5-2", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeFable52Pricing},
 	{PublicID: "claude-fable-5", UpstreamID: "claude-fable-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, Pricing: claudeFablePricing},
+	{PublicID: "claude-opus-5-6", UpstreamID: "claude-opus-5-6", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeOpus55Pricing},
 	{PublicID: "claude-opus-5-5", UpstreamID: "claude-opus-5-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeOpus55Pricing},
 	{PublicID: "claude-opus-5", UpstreamID: "claude-opus-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeOpusPricing},
 	{PublicID: "claude-opus-4-8", UpstreamID: "claude-opus-4-8", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, Pricing: claudeOpusPricing},
@@ -63,10 +64,11 @@ var claudeModelEntries = []claudeModelEntry{
 	// https://platform.claude.com/docs/en/about-claude/model-deprecations
 	{PublicID: "claude-opus-4-1", UpstreamID: "claude-opus-4-1-20250805", ContextWindow: 200000, ReplacedBy: "claude-opus-4-8", Pricing: claudeOpusPricing},
 	{PublicID: "claude-opus-4", UpstreamID: "claude-opus-4-20250514", ContextWindow: 200000, ReplacedBy: "claude-opus-4-8", Pricing: claudeOpusPricing},
+	{PublicID: "claude-sonnet-5-6", UpstreamID: "claude-sonnet-5-6", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeSonnet55Pricing},
 	{PublicID: "claude-sonnet-5-5", UpstreamID: "claude-sonnet-5-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeSonnet55Pricing},
 	{PublicID: "claude-sonnet-5", UpstreamID: "claude-sonnet-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeSonnet5Pricing},
 	{PublicID: "claude-sonnet-4-6", UpstreamID: "claude-sonnet-4-6", ContextWindow: 200000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeSonnetPricing},
-	{PublicID: "claude-sonnet-4-5", UpstreamID: "claude-sonnet-4-5", ContextWindow: 200000, Advertise: true, ReplacedBy: "claude-sonnet-5-5", RetiresAt: time.Date(2026, time.November, 30, 0, 0, 0, 0, time.UTC), CodeSystemEnvelope: true, Pricing: claudeSonnetPricing},
+	{PublicID: "claude-sonnet-4-5", UpstreamID: "claude-sonnet-4-5", ContextWindow: 200000, Advertise: true, ReplacedBy: "claude-sonnet-5-6", RetiresAt: time.Date(2026, time.November, 30, 0, 0, 0, 0, time.UTC), CodeSystemEnvelope: true, Pricing: claudeSonnetPricing},
 	{PublicID: "claude-sonnet-4", UpstreamID: "claude-sonnet-4-20250514", ContextWindow: 200000, ReplacedBy: "claude-sonnet-5-5", Pricing: claudeSonnetPricing},
 	{PublicID: "claude-haiku-5-5", UpstreamID: "claude-haiku-5-5", ContextWindow: 1000000, Advertise: true, CodeSystemEnvelope: true, CompatModernEnvelope: true, Pricing: claudeHaiku55Pricing},
 	{PublicID: "claude-haiku-4-5-20251001", UpstreamID: "claude-haiku-4-5-20251001", ContextWindow: 200000, Advertise: true, Pricing: claudeHaikuPricing},
@@ -194,6 +196,7 @@ var claudeCompatModelAliases = map[string]string{
 	"claude-opus-4-5-20251101":   "claude-opus-4-5",
 	"claude-opus-4.6":            "claude-opus-4-6",
 	"claude-opus-4-20250514":     "claude-opus-4",
+	"claude-opus-5.6":            "claude-opus-5-6",
 	"claude-opus-5.5":            "claude-opus-5-5",
 	"claude-sonnet-4.0":          "claude-sonnet-4",
 	"claude-sonnet-4-0":          "claude-sonnet-4",
@@ -203,6 +206,7 @@ var claudeCompatModelAliases = map[string]string{
 	"claude-sonnet-4-20250514":   "claude-sonnet-4",
 	"claude-sonnet-5.0":          "claude-sonnet-5",
 	"claude-sonnet-5-0":          "claude-sonnet-5",
+	"claude-sonnet-5.6":          "claude-sonnet-5-6",
 	"claude-sonnet-5.5":          "claude-sonnet-5-5",
 }
 
